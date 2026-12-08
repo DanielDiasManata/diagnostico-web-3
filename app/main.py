@@ -1,3 +1,11 @@
+import re
+import unicodedata
+
+def _ascii_header_part(val: str) -> str:
+    n = unicodedata.normalize("NFKD", str(val or ""))
+    a = n.encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"[A-Za-z0-9._-]+", "_", a).strip("._") or "item"
+
 import asyncio
 import json
 import os
@@ -303,7 +311,7 @@ async def api_export_report(scan_id: int, fmt: str, sanitized: bool = False):
         return Response(
             content=content,
             media_type="application/pdf",
-            headers={"Content-Disposition": f'attachment; filename="diagnostico_{safe_name}_{scan_id}.pdf"'},
+            headers={"Content-Disposition": f'attachment; filename="diagnostico_{_ascii_header_part(safe_name)}_{scan_id}.pdf"'},
         )
     else:
         raise HTTPException(status_code=400, detail="Formato inválido. Utilize pdf, csv ou json.")
