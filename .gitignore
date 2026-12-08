@@ -1,0 +1,24 @@
+# Ambientes virtuais e cache Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Banco de dados SQLite local e relatórios temporários
+data/*.db
+data/*.db-shm
+data/*.db-wal
+*.pdf
+*.csv
+!tests/*.csv
+
+# IDEs e Sistema Operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

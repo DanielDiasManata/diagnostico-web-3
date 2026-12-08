@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagnóstico Web 3.0 — Infraestrutura, Redes e Cibersegurança</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3.6 9h16.8M3.6 15h16.8"></path>
+            <path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">DIAGNÓSTICO WEB</div>
+          <div class="brand-version">Versão 3.0 • NOC &amp; SecOps</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Navegação Principal">
+        <button class="nav-btn active" data-tab="tab-diagnostico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          <span>Diagnóstico Completo</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-monitoramento">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span>Monitoramento</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-historico">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>Histórico &amp; Comparação</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-configuracoes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Configurações &amp; APIs</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="encoding-pill">
+          <span class="dot-ok"></span>
+          <span>UTF-8 Verificado • Localhost</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section id="tab-diagnostico" class="tab-panel active">
+        <header class="page-header">
+          <div>
+            <h1>Diagnóstico de Domínios, Servidores e Infraestrutura</h1>
+            <p class="subtitle">Análise técnica não invasiva de DNS, RDAP, HTTP/HTTPS, SSL/TLS, Hospedagem/ASN, Segurança e Portas TCP.</p>
+          </div>
+          <div id="export-actions" class="export-group hidden">
+            <button id="btn-export-pdf" class="btn btn-secondary">Exportar PDF</button>
+            <button id="btn-export-pdf-sanitized" class="btn btn-secondary" title="Mascara IPs e blocos CIDR para compartilhamento seguro">PDF Sanitizado</button>
+            <button id="btn-export-csv" class="btn btn-secondary">Exportar CSV</button>
+            <button id="btn-export-json" class="btn btn-secondary">Exportar JSON</button>
+            <button id="btn-add-to-monitor" class="btn btn-outline">Monitorar Domínio</button>
+          </div>
+        </header>
+
+        <div class="card search-card">
+          <form id="scan-form">
+            <div class="search-row">
+              <div class="input-group flex-grow">
+                <label for="target-input">Domínio, URL ou Endereço IP Público</label>
+                <input
+                  type="text"
+                  id="target-input"
+                  placeholder="Ex.: exemplo.com.br ou 8.8.8.8"
+                  autocomplete="off"
+                  required
+                >
+              </div>
+              <div class="action-buttons">
+                <button type="submit" id="btn-start-scan" class="btn btn-primary">
+                  Executar Diagnóstico
+                </button>
+                <button type="button" id="btn-cancel-scan" class="btn btn-danger hidden">
+                  Cancelar
+                </button>
+              </div>
+            </div>
+
+            <div class="options-grid">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chk-scan-ports" checked>
+                <span>Incluir Varredura de Portas TCP</span>
+              </label>
+
+              <div class="inline-field">
+                <label for="port-mode">Escopo de Portas:</label>
+                <select id="port-mode">
+                  <option value="common" selected>Portas TCP Comuns (34 principais)</option>
+                  <option value="full">Todas as Portas TCP (1 a 65535)</option>
+                </select>
+              </div>
+
+              <div class="inline-field">
+                <label for="port-timeout">Timeout (s):</label>
+                <input type="number" id="port-timeout" value="1.0" min="0.2" max="5.0" step="0.1">
+              </div>
+
+              <div class="inline-field">
+                <label for="port-concurrency">Concorrência:</label>
+                <input type="number" id="port-concurrency" value="100" min="10" max="500" step="10">
+              </div>
+            </div>
+
+            <div class="auth-box">
+              <label class="checkbox-label auth-check">
+                <input type="checkbox" id="chk-owner-auth">
+                <span>
+                  <strong>Declaração obrigatória de autorização:</strong> Confirmo que sou o proprietário do ativo ou possuo autorização expressa para realizar esta análise técnica e varredura de portas.
+                </span>
+              </label>
+            </div>
+          </form>
+
+          <div id="progress-container" class="progress-wrapper hidden">
+            <div class="progress-header">
+              <span id="progress-label">Iniciando análise...</span>
+              <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div id="error-banner" class="alert-box alert-error hidden"></div>
+        </div>
+
+        <div id="results-area" class="results-area hidden">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Score de Postura (0–100)</div>
+              <div id="kpi-score" class="kpi-value">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Status Consolidado</div>
+              <div id="kpi-overall" class="kpi-value">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Endereço IP Principal</div>
+              <div id="kpi-ip" class="kpi-value">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Disponibilidade Web</div>
+              <div id="kpi-http" class="kpi-value">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Certificado SSL/TLS</div>
+              <div id="kpi-ssl" class="kpi-value">—</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Portas TCP Abertas</div>
+              <div id="kpi-ports" class="kpi-value">—</div>
+            </div>
+          </div>
+
+          <div class="subtabs">
+            <button class="subtab-btn active" data-subtab="sub-postura">Score &amp; Postura</button>
+            <button class="subtab-btn" data-subtab="sub-dominio">Domínio &amp; RDAP</button>
+            <button class="subtab-btn" data-subtab="sub-dns">Análise DNS</button>
+            <button class="subtab-btn" data-subtab="sub-email">E-mail Auth (SPF/DMARC)</button>
+            <button class="subtab-btn" data-subtab="sub-web">Disponibilidade &amp; SSL/TLS</button>
+            <button class="subtab-btn" data-subtab="sub-ctlogs">CT Logs &amp; Subdomínios</button>
+            <button class="subtab-btn" data-subtab="sub-hospedagem">Hospedagem &amp; CDN</button>
+            <button class="subtab-btn" data-subtab="sub-portas">Portas TCP</button>
+            <button class="subtab-btn" data-subtab="sub-seguranca">Segurança &amp; Reputação</button>
+          </div>
+
+          <div id="sub-postura" class="subtab-panel active">
+            <div class="card">
+              <h2>Pontuação Explicável de Postura de Infraestrutura e Segurança</h2>
+              <p class="note-box">Avaliação transparente dividida em 4 pilares de 25 pontos cada (Disponibilidade, SSL/TLS, Hardening Web e Higiene DNS/E-mail).</p>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 240px;">Pilar</th>
+                    <th style="width: 130px;">Pontuação</th>
+                    <th>Deduções e Critérios Aplicados</th>
+                  </tr>
+                </thead>
+                <tbody id="posture-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="sub-dominio" class="subtab-panel">
+            <div class="card">
+              <h2>Informações de Registro e Consulta RDAP</h2>
+              <div id="rdap-alert" class="alert-box alert-warn hidden"></div>
+              <table class="data-table">
+                <tbody id="rdap-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="sub-dns" class="subtab-panel">
+            <div class="card">
+              <h2>Diagnóstico de Consistência DNS</h2>
+              <div id="dns-diagnostics-list" class="diagnostics-stack"></div>
+            </div>
+            <div class="card">
+              <h2>Registros DNS Públicos (A, AAAA, CNAME, MX, TXT, NS, SOA, SPF, DKIM, DMARC, PTR)</h2>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 130px;">Tipo</th>
+                    <th style="width: 120px;">Status</th>
+                    <th>Valores Encontrados</th>
+                  </tr>
+                </thead>
+                <tbody id="dns-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+                    <div id="sub-email" class="subtab-panel">
+            <div class="card">
+              <h2>Auditoria de Autenticação de E-mail (SPF RFC 7208, DMARC, MTA-STS e BIMI)</h2>
+              <div id="email-recs-list" class="diagnostics-stack" style="margin-bottom: 14px;"></div>
+              <table class="data-table">
+                <tbody id="email-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="sub-ctlogs" class="subtab-panel">
+            <div class="card">
+              <h2>Transparência de Certificados (Certificate Transparency Logs — crt.sh)</h2>
+              <div id="ct-alert-box" class="alert-box alert-warn hidden"></div>
+              <p id="ct-summary-text" class="note-box"></p>
+              <h2>Subdomínios Descobertos Passivamente via Certificados Públicos</h2>
+              <div id="ct-subdomains-box" class="summary-strip" style="margin-bottom: 16px;"></div>
+              <h2>Emissões Recentes Registradas nos Logs CT</h2>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Common Name (CN)</th>
+                    <th>Emissor (CA)</th>
+                    <th>Início</th>
+                    <th>Vencimento</th>
+                    <th>Registro CT</th>
+                  </tr>
+                </thead>
+                <tbody id="ct-certs-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="sub-web" class="subtab-panel">
+            <div class="two-col">
+              <div class="card">
+                <h2>Disponibilidade HTTP e HTTPS</h2>
+                <table class="data-table">
+                  <tbody id="availability-table-body"></tbody>
+                </table>
+              </div>
+              <div class="card">
+                <h2>Inspeção de Certificado SSL/TLS</h2>
+                <div id="ssl-issues-box" class="alert-box alert-warn hidden"></div>
+                <table class="data-table">
+                  <tbody id="ssl-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <h2>Cabeçalhos HTTP/HTTPS Recebidos</h2>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 240px;">Cabeçalho</th>
+                    <th>Valor</th>
+                  </tr>
+                </thead>
+                <tbody id="raw-headers-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="sub-hospedagem" class="subtab-panel">
+            <div class="card">
+              <h2>Identificação de Provedor, ASN, CDN e Proxy Reverso</h2>
+              <p id="hosting-note" class="note-box"></p>
+              <table class="data-table">
+                <tbody id="hosting-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="sub-portas" class="subtab-panel">
+            <div class="card">
+              <h2>Resultado da Varredura de Portas TCP</h2>
+              <div id="ports-summary-bar" class="summary-strip"></div>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 110px;">Porta</th>
+                    <th style="width: 110px;">Protocolo</th>
+                    <th style="width: 130px;">Estado</th>
+                    <th>Serviço Associado</th>
+                  </tr>
+                </thead>
+                <tbody id="ports-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="sub-seguranca" class="subtab-panel">
+            <div class="card">
+              <h2>Cabeçalhos de Segurança HTTP</h2>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 230px;">Cabeçalho</th>
+                    <th style="width: 120px;">Status</th>
+                    <th>Valor / Finalidade</th>
+                  </tr>
+                </thead>
+                <tbody id="sec-headers-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="two-col">
+              <div class="card">
+                <h2>Listas de Bloqueio (DNSBL) e APIs de Reputação</h2>
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Fonte</th>
+                      <th>Status</th>
+                      <th>Detalhes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reputation-table-body"></tbody>
+                </table>
+              </div>
+              <div class="card">
+                <h2>Tecnologias Públicas e Achados de Configuração</h2>
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Categoria / Severidade</th>
+                      <th>Descrição e Evidência</th>
+                    </tr>
+                  </thead>
+                  <tbody id="findings-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-monitoramento" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Monitoramento Contínuo de Domínios</h1>
+            <p class="subtitle">Acompanhe mudanças de IP, registros DNS, disponibilidade e vencimento de certificados SSL/TLS.</p>
+          </div>
+          <button id="btn-refresh-monitor" class="btn btn-secondary">Atualizar Lista</button>
+        </header>
+
+        <div class="card">
+          <form id="monitor-add-form" class="search-row">
+            <div class="input-group flex-grow">
+              <label for="monitor-target-input">Adicionar Domínio ao Monitoramento</label>
+              <input type="text" id="monitor-target-input" placeholder="Ex.: meusite.com.br" required>
+            </div>
+            <div class="input-group" style="width: 190px;">
+              <label for="monitor-interval-input">Intervalo (minutos)</label>
+              <input type="number" id="monitor-interval-input" value="60" min="5" max="1440">
+            </div>
+            <div class="action-buttons">
+              <button type="submit" class="btn btn-primary">Adicionar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Domínios Monitorados</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Domínio</th>
+                <th>Status</th>
+                <th>Intervalo</th>
+                <th>Último IP</th>
+                <th>HTTP</th>
+                <th>SSL (dias)</th>
+                <th>Última Verificação</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="monitored-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Alertas Detectados pelo Monitoramento</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 110px;">Severidade</th>
+                <th style="width: 180px;">Domínio</th>
+                <th style="width: 170px;">Categoria</th>
+                <th>Mensagem</th>
+                <th style="width: 180px;">Data/Hora (UTC)</th>
+              </tr>
+            </thead>
+            <tbody id="monitor-alerts-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-historico" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Histórico de Diagnósticos e Comparação</h1>
+            <p class="subtitle">Consulte análises anteriores armazenadas localmente em SQLite e compare alterações entre execuções.</p>
+          </div>
+          <button id="btn-refresh-history" class="btn btn-secondary">Recarregar Histórico</button>
+        </header>
+
+        <div class="card">
+          <h2>Comparar Duas Análises</h2>
+          <div class="search-row">
+            <div class="input-group">
+              <label for="compare-id-a">ID Análise Anterior</label>
+              <input type="number" id="compare-id-a" placeholder="Ex.: 1">
+            </div>
+            <div class="input-group">
+              <label for="compare-id-b">ID Análise Atual</label>
+              <input type="number" id="compare-id-b" placeholder="Ex.: 2">
+            </div>
+            <div class="action-buttons">
+              <button id="btn-compare-scans" class="btn btn-primary">Comparar Registros</button>
+            </div>
+          </div>
+          <div id="compare-result-box" class="hidden" style="margin-top: 14px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="search-row" style="margin-bottom: 12px;">
+            <div class="input-group flex-grow">
+              <label for="history-filter-target">Filtrar por Domínio/IP</label>
+              <input type="text" id="history-filter-target" placeholder="Deixe vazio para listar todos">
+            </div>
+            <div class="action-buttons">
+              <button id="btn-filter-history" class="btn btn-secondary">Filtrar</button>
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 70px;">ID</th>
+                <th>Alvo</th>
+                <th>Data/Hora (UTC)</th>
+                <th>Status</th>
+                <th>IP Principal</th>
+                <th>HTTP</th>
+                <th>SSL (dias)</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-configuracoes" class="tab-panel">
+        <header class="page-header">
+          <div>
+            <h1>Configurações do Sistema e Integrações de API</h1>
+            <p class="subtitle">Configure o monitoramento automático opcional e chaves de APIs públicas legítimas para reputação avançada.</p>
+          </div>
+        </header>
+
+        <div class="card">
+          <form id="settings-form">
+            <h2>Monitoramento Automático em Segundo Plano</h2>
+            <div class="options-grid" style="margin-bottom: 18px;">
+              <label class="checkbox-label">
+                <input type="checkbox" id="set-auto-monitor">
+                <span>Ativar execução automática periódica para domínios monitorados enquanto o aplicativo estiver aberto</span>
+              </label>
+            </div>
+
+            <h2>Chaves de API Opcionais (Reputação e Inteligência de Ameaças)</h2>
+            <p class="note-box">
+              O Diagnóstico Web 3.0 funciona integralmente sem chaves pagas utilizando RDAP oficial, DNS direto, DNSBLs públicas e inspeção TLS/HTTP direta. Caso deseje enriquecer a análise de reputação, insira suas chaves gratuitas abaixo:
+            </p>
+
+            <div class="input-group" style="margin-bottom: 14px;">
+              <label for="set-abuseipdb">Chave API AbuseIPDB (Opcional)</label>
+              <input type="password" id="set-abuseipdb" placeholder="Cole sua chave API do AbuseIPDB">
+              <small class="help-text">Como obter: Crie uma conta gratuita em https://www.abuseipdb.com/register e gere uma chave em Account &gt; API.</small>
+            </div>
+
+            <div class="input-group" style="margin-bottom: 18px;">
+              <label for="set-virustotal">Chave API VirusTotal (Opcional)</label>
+              <input type="password" id="set-virustotal" placeholder="Cole sua chave API do VirusTotal">
+              <small class="help-text">Como obter: Crie uma conta gratuita em https://www.virustotal.com/gui/join-us e copie sua API Key no menu do perfil.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Salvar Configurações</button>
+            <span id="settings-saved-msg" class="badge badge-ok hidden" style="margin-left: 10px;">Configurações salvas!</span>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/js/app.js" charset="UTF-8"></script>
+</body>
+</html>
